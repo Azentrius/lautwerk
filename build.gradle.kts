@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 plugins {
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
-    id("com.android.application") version "9.5.0" apply false
-    id("com.android.library") version "9.5.0" apply false
-    id("org.jetbrains.kotlin.jvm") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
+    id("com.android.application") version "9.5.3" apply false
+    id("com.android.library") version "9.5.3" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
 }
 
 // The version lives in gradle.properties (`version`). Both apps use it as versionName and derive
