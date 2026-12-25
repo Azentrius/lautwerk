@@ -39,7 +39,7 @@ changes and [gradle.properties](gradle.properties) for the version in your check
 ## Quick start on Windows
 
 1. Open the project in Android Studio and choose **JDK 17** for Gradle.
-2. Install **Android SDK Platform 37.0** and **Build Tools 36.0.0** in SDK Manager.
+2. Install **Android SDK Platform 37.1** and **Build Tools 36.0.0** in SDK Manager.
 3. Build the phone assistant with `app:debug` or the DHU prototype with `prototype-app:dhuDebug`.
    Follow the [Windows build and DHU guide](docs/START_WINDOWS.md) for the commands.
 4. For the DHU, choose a provider and model on the prototype's phone screen. Open **Audio and
@@ -102,12 +102,12 @@ No separate voice engine, model pack or voice download is required by Lautwerk.
 
 ## Build tools
 
-Use **JDK 17** and the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) (9.8.2).
-The [build](build.gradle.kts) uses Android Gradle Plugin 9.5.0 and Kotlin 2.4.21.
-All Android modules compile against **SDK 37.0** with Build Tools 36.0.0. Both apps still
+Use **JDK 17** and the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) (9.9.3).
+The [build](build.gradle.kts) uses Android Gradle Plugin 9.5.3 and Kotlin 2.4.21.
+All Android modules compile against **SDK 37.1** with Build Tools 36.0.0. Both apps still
 target SDK 36. Moving to target SDK 37 requires separate Android 17 behavior tests.
 
-The [phone app](app/build.gradle.kts) uses Compose BOM 2026.09.00 and Activity 1.12.0.
+The [phone app](app/build.gradle.kts) uses Compose BOM 2026.12.00 and Activity 1.12.0.
 The [car UI](car-ui/build.gradle.kts) uses Car App Library 1.9.0-alpha03.
 
 ## CI, releases and the repository

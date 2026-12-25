@@ -6,7 +6,9 @@ plugins {
 val appVersionCode: Int by rootProject.extra
 android {
     namespace = "com.azentrius.lautwerk.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "com.azentrius.lautwerk"
         minSdk = 29
@@ -23,7 +25,7 @@ android {
 }
 kotlin { jvmToolchain(17) }
 dependencies {
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // Android 17 requires the public InputManager/TestLooperManager paths in Espresso 3.7.
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
@@ -36,7 +38,7 @@ dependencies {
     implementation(project(":storage"))
     implementation(project(":voice"))
     implementation(project(":speech-output"))
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
