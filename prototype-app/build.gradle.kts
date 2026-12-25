@@ -6,7 +6,9 @@ val appVersionCode: Int by rootProject.extra
 
 android {
     namespace = "com.azentrius.lautwerk.prototype"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "com.azentrius.lautwerk.prototype"
         minSdk = 28
