@@ -138,7 +138,7 @@ No separate voice engine, model pack or voice download is required by Lautwerk.
 ## Build tools
 
 Use **JDK 17** and the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) (9.9.3).
-The [build](build.gradle.kts) uses Android Gradle Plugin 9.5.3 and Kotlin 2.5.0.
+The [build](build.gradle.kts) uses Android Gradle Plugin 9.5.3 and Kotlin 2.4.21.
 All Android modules compile against **SDK 37.1** with Build Tools 36.0.0. Both apps still
 target SDK 36. Moving to target SDK 37 requires separate Android 17 behavior tests.
 
