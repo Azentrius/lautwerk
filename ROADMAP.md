@@ -1,84 +1,54 @@
 # Roadmap
 
-As of 0.2.0 (2026-10-18). What each version changed, with its tests and the manual
-checks, is in [CHANGELOG.md](CHANGELOG.md).
+Updated 2026-12-25. [Main](https://github.com/Azentrius/lautwerk/tree/main) is at **0.3.2**.
+The **0.3.3** native voice experiment remains in [draft PR #52](https://github.com/Azentrius/lautwerk/pull/52).
+The [changelog](CHANGELOG.md) covers version history.
 
-## Where things stand
+## What has been tested
 
-- 0.1.17 connects the existing car package to independent output/microphone checks and the shared
-  conversation controller. The Pixel/DHU microphone echo and the later Claude Haiku 4.5 conversation
-  retest are confirmed manually. The wave overlay ends with microphone capture; Speaking and End
-  remain during the spoken answer. Exact evidence and limits: [CAR_VOICE.md](docs/CAR_VOICE.md).
-- 0.1.18 adds the approved styled phone title, updates the read-only design reference and spells AI
-  in the fixed phone voice sample. A listening check accepted the sample. The Pixel retains the separately
-  installed 0.1.17 car build, so phone and car evidence must keep their installed versions distinct.
-- 0.2.0 renames the app to Lautwerk, with new package IDs, Keystore aliases and export name (see
-  [CHANGELOG.md](CHANGELOG.md)). For Android it is a new app, so the Pixel, DHU and ID.7 checks below
-  have to be repeated with the new packages before they count for 0.2.0.
-- A manual check shows that the app now opens from the vehicle launcher after the approved
-  installation-origin experiment. This is no general distribution or Play-category approval.
+| Scope | Observed result | Limits |
+| --- | --- | --- |
+| [0.3.2 phone and car packages](docs/evidence/0.3.2/README.md) | 100 JVM tests, 23 phone tests and 18 car tests passed. The Pixel played fixed text and the phone voice previews were audible. | The car tests ran on the phone. No DHU or vehicle session was part of this run. |
+| [0.3.3 native controls](https://github.com/Azentrius/lautwerk/blob/0ab2a295aa5e87f24d844639768e8e14db3e83a7/docs/evidence/native-controls-0.3.3/README.md) | On an unlocked Pixel 10 Pro with Android 17, three Start / Hang up cycles per app passed from the DHU. The microphone stopped each time. | The trial covered the controls in ChatGPT and Claude. No question was asked. Microphone inactivity cannot confirm server-side session closure. |
+| [Previous DHU audio tests](docs/CAR_VOICE.md) | Local microphone echo and a Claude Haiku 4.5 conversation worked through Lautwerk's API mode. | The older build used different package IDs. The native apps and OpenAI car conversations need their own tests. |
+| [Previous ID.7 trial](docs/SIDELOAD_TEST_REPORT.md) | The launcher showed the earlier prototype and opened it. | Vehicle audio and a repeatable installation path for the current packages remain open. |
 
-- The minimal DHU prototype (0.1.1) and the shared provider and model selection for the phone and the
-  car template of the same test app (0.1.2) are confirmed manually in a real DHU.
-- 0.1.14 applies rules B1–B5 of the Android Auto design `d5990f3`: only the approved car color pair and
-  the primary color request for "Start". 64 DHU combinations and both six-start tests pass; the host
-  replaces the color value with a readable light blue.
-- The assistant app has separate provider adapters (0.1.3), encapsulated encrypted storage (0.1.4), one
-  voice flow for both providers with voice choice and reliable cancellation (0.1.5–0.1.8), the split
-  phone UI with background storage work (0.1.9), text export of single chats (0.1.10), history search
-  (0.1.11), German and English (0.1.12) and the approved Azentrius design (0.1.13).
-- 0.1.15 adds the approved app icon with its monochrome layer, the native splash screen and the small
-  notification icon; 28 selected device tests and the touch and rotary checks, including six starts
-  without reset, pass. Details: `docs/APP_IDENTITY.md` and `docs/BUILD_AND_TEST.md`.
-- Confirmed manually: the voice flow with both providers, a clearly better sound with the chosen voice
-  (local and online variants can sound alike), stop and restart by button and on screen-off, the local
-  text export with a complete, readable file, history search with filters and jumps to hits, the real
-  switch of the device language between German and English, and "look and handling fit" for the design.
-- Deferred since 2026-10-12 and untested: call and headset/Bluetooth interruptions.
-  Untested: cloud file providers and rotation during the export picker.
-- Device tests with the 0.1.16 toolchain have since run: the 0.1.18 design build passed 78 Pixel
-  checks; its pronunciation follow-up passed seven targeted Pixel checks. The isolated emulator
-  passed 19 prototype/template checks with two opt-in audio probes skipped. A supplementary full
-  assistant emulator run passed 74/78; the failures and baseline comparison remain documented,
-  not counted as green. See [design evidence](docs/evidence/0.1.16/README.md).
+## Next tests for the draft
 
-## Next
+Keep the native controls off by default. Run these checks with a stationary setup and explicit
+consent for the temporary assistant role and notification access. Record app versions, the audio
+route and observed results. Keep recordings, chat content and credentials out of the reports.
+Follow the [setup and rollback guide](https://github.com/Azentrius/lautwerk/blob/0ab2a295aa5e87f24d844639768e8e14db3e83a7/docs/NATIVE_CONTROLS_EXPERIMENT.md)
+and restore the original settings after each test session.
 
-1. **Keep the confirmed DHU state.** Preserve the confirmed microphone echo and Claude conversation
-   flow, including the host microphone overlay/answer distinction. Regression-test every extension
-   separately; this acceptance does not replace the full host design matrix or vehicle checks.
-   Resolve the [seven upstream design questions](docs/DESIGN_SYSTEM.md#open-points-to-return-to-the-design-system-maintainer)
-   with the maintainer before implementing unspecified presentation. Do not change behavior to fit
-   the old counter-only design reference.
-2. **A distribution path outside Google Play.** The planned parked ID.7 native wireless audio test
-   is deferred; Kia/AAWireless remains deferred too. When resumed, check output,
-   microphone echo, conversation and reconnect separately, then validate a reproducible installation/
-   update path without deleting stored keys. No vehicle audio result is recorded yet. Guide and
-   current results: [Sideloading](docs/SIDELOADING.md) and [car tests](docs/SIDELOAD_TEST_REPORT.md).
-   No compatibility promise yet. Claim no general AI category; the POI entry stays a disclosed debug
-   test placeholder, not a product release.
-3. **Provider coverage.** Phone conversations with both providers are confirmed manually; the later car
-   retest used Claude Haiku 4.5 in the DHU. OpenAI's full car conversation flow still needs its own
-   controlled practical test. Offline adapter tests do not establish API account/model access or a
-   vehicle audio result. See `docs/VOICE.md` and `docs/CAR_VOICE.md`. The DHU's two diagnostic modes
-   send no AI request; explicit Conversation mode uses the selected provider.
-4. **History and archive.** History search (0.1.11) and local text export (0.1.10) are confirmed; check
-   cloud destinations and rotation during the picker later. Phone handling with real conversations
-   with both providers was confirmed manually under 0.1.12. The whole archive file is still read in the
-   background; plan real paging and size rules for very large archives. Encrypted backup and import,
-   moving to another device and explicit restore come later. The text export is not a restore format;
-   no silent migration or deletion.
-5. **Remaining voice checks.** Call and headset/Bluetooth interruptions remain deferred, as does
-   the parked ID.7 test. The DHU Claude evidence includes completed answers, return
-   to listening, an explicit stop and a later explicit restart; it is not a measured acoustic stop
-   benchmark. Validate other providers, prolonged/repeated sessions and actual vehicle audio before
-   claiming them supported. The car test app still uses its own local TTS choice rather than the
-   separate assistant's saved voice setting.
-6. **Model catalog.** Maintain it deliberately and offer model migrations explicitly; never change an
-   existing selection or a chat's model unnoticed.
-7. **Test environment and Android 17.** Isolate the mixed-locale assistant emulator suite and recheck
-   its documented failures. Keep successful Pixel tests separate from that unresolved emulator run.
-   Raise the target SDK to 37 only after testing the Android 17 behavior changes on the device;
-   running on Android 17 with target SDK 36 is not that validation.
-8. **Repository.** Maintain the source in [Azentrius/lautwerk](https://github.com/Azentrius/lautwerk)
-   with its CI and release workflow. Weigh real test results before adding more car functions.
+1. **Ask and interrupt.** In the DHU, start ChatGPT and Claude separately. Ask each a short
+   question, verify which microphone and speakers carry the conversation, and let one reply
+   finish. During a second reply, press Hang up. Check that playback and recording stop and
+   that a fresh Start works without touching the phone.
+2. **Check recovery.** Interrupt connectivity and restart the listener or app process.
+   Check that old actions disappear, reconnecting never sends a duplicate request, and the
+   user can explicitly start again. Verify that a locked phone blocks Start. Test Hang up
+   after locking separately.
+3. **Repeat in a parked ID.7.** After the DHU checks pass, verify launcher visibility,
+   wireless reconnect, audio input and output, interruption and restart. Record the results
+   separately for each app and for Lautwerk's own API mode.
+
+Before moving the draft forward, decide whether the assistant role, notification access and
+unlocked-phone requirement are acceptable. Recheck shortcuts and Hang up actions after app
+updates. The official apps handle MCP approvals. General distribution still requires a supported
+Android Auto category and a reproducible installation and update path.
+
+## Other work
+
+- **API conversations.** Retest Claude and exercise OpenAI end to end on the current DHU build.
+  Preserve local output and microphone diagnostics without AI requests. Test longer sessions
+  and provider switches. Keep model migrations explicit.
+- **Device coverage.** Calls, Bluetooth headsets and Kia/AAWireless remain deferred. Reproduce
+  the four [mixed-locale emulator failures](docs/evidence/0.1.16/README.md) independently of
+  successful Pixel runs. Test Android 17 behavior changes before raising the target SDK from 36.
+- **History and backups.** Check [text export](docs/CHAT_EXPORT.md) with cloud destinations and
+  picker rotation. Plan paging and size limits for [large archives](docs/LOCAL_STORAGE.md).
+  Encrypted backup, import and device transfer need an explicit restore flow. Text exports
+  cannot restore a chat.
+- **Design.** Resolve the [open design questions](docs/DESIGN_SYSTEM.md#open-points-to-return-to-the-design-system-maintainer)
+  and repeat the host display and rotary checks when car layouts change.
