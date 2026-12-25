@@ -1,7 +1,8 @@
 # Windows: build, install and check in the DHU
 
-Current version: 0.3.0, code 300. Use the [package replacement steps](SIDELOADING.md#installing-030)
-for a first installation of the new IDs. The design notes below describe the earlier UI baseline.
+Check [gradle.properties](../gradle.properties) for the version of your checkout. If upgrading
+from before 0.3.0, follow the [package replacement steps](SIDELOADING.md#installing-030).
+The design notes below describe the earlier UI baseline.
 
 Historical project state 0.1.14: DHU UI 0.1.14-prototype with the requested Azentrius colors; the phone comparison
 variant stays at 0.1.12-prototype. The German/English flow is unchanged.
@@ -14,9 +15,9 @@ The assistant app 0.1.13-dev is separate; its installation and the hands-on API 
 
 Android Studio: open the project folder. Under Settings > Build, Execution, Deployment > Build Tools >
 Gradle, choose an installed **JDK 17**.
-This project uses Gradle 9.8.1 and AGP 9.4.1 and is built and checked with JDK 17; JDK 25, which is
-also installed on this PC, has not been tried for it. The JAVA_HOME value found on this PC pointed to a
-JDK folder that does not exist and was not changed globally.
+Use the checked-in Gradle wrapper. In SDK Manager, enable **Show Package Details** and
+install **Android SDK Platform 37.1** and **Build Tools 36.0.0**. Compose requires the
+minor platform update even when the device runs Android 17 with API level 37.
 
 PowerShell on this PC:
 
@@ -28,8 +29,7 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 ```
 
 Other computers: set JAVA_HOME to the JDK 17 installed there and ANDROID_HOME to the Android SDK folder
-there. SDK Platform 37 (Android 17) and Build Tools 36.0.0 are required. The first build downloads
-public Maven dependencies.
+there. The first build downloads public Maven dependencies.
 
 The most important APK is then here:
 `prototype-app\build\outputs\apk\dhu\debug\prototype-app-dhu-debug.apk`.
@@ -38,7 +38,7 @@ The phone comparison variant `phoneDebug` deliberately registers NO car app.
 
 ## 2. Install only the DHU prototype
 
-For 0.3.0, first complete the [package replacement steps](SIDELOADING.md#installing-030).
+For upgrades from before 0.3.0, first complete the [package replacement steps](SIDELOADING.md#installing-030).
 The new application ID does not inherit old keys, histories, permissions or Android Auto acceptance.
 
 Unlock the Pixel, enable USB debugging, confirm the RSA prompt if asked.

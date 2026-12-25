@@ -54,7 +54,7 @@ the current audio work and installation procedure are in [CAR_VOICE.md](docs/CAR
 ## Quick start on Windows
 
 1. Open this project in Android Studio and set the Gradle JDK to **JDK 17**.
-2. Install SDK Platform **Android 17 / API 37** and Build Tools **36.0.0** if they are missing.
+2. Install **Android SDK Platform 37.1** and **Build Tools 36.0.0** in SDK Manager.
 3. Choose the build variant `prototype-app: dhuDebug`; this APK holds the phone UI and the car service.
 4. Complete the [package replacement steps](docs/SIDELOADING.md#installing-030), then follow [car audio setup and tests](docs/CAR_VOICE.md). The original SDK/DHU setup is in
    [docs/START_WINDOWS.md](docs/START_WINDOWS.md).
@@ -137,12 +137,13 @@ No separate voice engine, model pack or voice download is required by Lautwerk.
 
 ## Build tools
 
-Gradle 9.8.1 with the complete wrapper and a checked distribution; AGP 9.4.1 with built-in Kotlin;
-Kotlin 2.4.21; JDK 17; compile SDK 37, target SDK 36; Build Tools 36.0.0. Android 17 is tested as the
-runtime system; target SDK 37 follows only after a device test of the Android 17 behavior changes.
-Car App Library **1.8.0-rc01**, deliberately pinned as a pre-release: Google names a security fix for it
-from 2026-08-26. Not called stable. Compose BOM 2026.09.00 (needs compile SDK 37 and AGP 9.1 or newer);
-Activity 1.12.0 stays.
+Use **JDK 17** and the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) (9.9.3).
+The [build](build.gradle.kts) uses Android Gradle Plugin 9.5.3 and Kotlin 2.5.0.
+All Android modules compile against **SDK 37.1** with Build Tools 36.0.0. Both apps still
+target SDK 36. Moving to target SDK 37 requires separate Android 17 behavior tests.
+
+The [phone app](app/build.gradle.kts) uses Compose BOM 2026.12.00 and Activity 1.12.0.
+The [car UI](car-ui/build.gradle.kts) uses Car App Library 1.9.0-alpha03.
 
 See [docs/BUILD_AND_TEST.md](docs/BUILD_AND_TEST.md) for the checks that actually ran and the open limits.
 
@@ -164,7 +165,6 @@ reports: [SECURITY.md](SECURITY.md).
 - [DHU: ADB tunnel and test mode](https://developer.android.com/training/cars/testing/dhu)
 - [Test distribution and the limit of "Unknown sources"](https://developer.android.com/training/cars/testing)
 - [AndroidX Car App release notes](https://developer.android.com/jetpack/androidx/releases/car-app)
-- [AGP 9.4 compatibility](https://developer.android.com/build/releases/agp-9-4-0-release-notes)
 
 ## License
 

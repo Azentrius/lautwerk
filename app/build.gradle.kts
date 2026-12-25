@@ -6,7 +6,9 @@ plugins {
 val appVersionCode: Int by rootProject.extra
 android {
     namespace = "com.azentrius.lautwerk.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "com.azentrius.lautwerk"
         minSdk = 29
