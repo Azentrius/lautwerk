@@ -92,6 +92,14 @@ of handing off to another app. The [phone voice guide](docs/VOICE.md) covers Lau
 conversation flow. See [app identity](docs/APP_IDENTITY.md), [design notes](docs/DESIGN_SYSTEM.md)
 and the [design snapshot](design/azentrius/README.md) for UI references.
 
+## Experiments on this branch
+
+The [launcher](docs/HANDOFF_EXPERIMENT.md) and [Android Assist](docs/ASSIST_EXPERIMENT.md)
+trials explore opening an official app. The separate [native voice prototype](docs/NATIVE_CONTROLS_EXPERIMENT.md)
+uses a selected voice shortcut and an active Hang up action. Read the setup and rollback
+instructions before testing. Both experiment flags are off by default. See the
+[DHU results](docs/evidence/native-controls-0.3.3/README.md) for what was observed.
+
 ## Phone speech voices
 
 Lautwerk uses the phone's configured Android text-to-speech service. The assistant keeps its
