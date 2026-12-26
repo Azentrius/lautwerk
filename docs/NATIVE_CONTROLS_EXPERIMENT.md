@@ -70,6 +70,17 @@ the app, the tester saw the interactive Voice overlay on three consecutive reque
 The tester then restored Lautwerk as assistant and the separate test app was removed.
 This result covers the phone only. Android may block a window launched from a car service.
 
+On 26 December 2026 the tester used the DHU with [561fe60](https://github.com/Azentrius/lautwerk/commit/561fe60413e59a76f6901c3488bf1b2b23dc4c1d)
+on the Pixel 6 Pro. ChatGPT held the assistant role. Both context options were off.
+
+- **Claude 1.261225.19** entered Voice directly from the pinned shortcut even though Lautwerk
+  no longer held shortcut-host permission. The tester heard Claude answer through the PC.
+  Microphone access had ended at the next check. This round did not establish the input
+  source or confirm a DHU Hang up action.
+- **ChatGPT 1.2026.349** did not use the microphone. Android reported the phone window
+  displayed at 21:40:30.956 and rejected `showAssistFromActivity` as not visible at
+  21:40:30.991, 35 ms later. This was the first integrated request, before the delay below.
+
 1. Use the debug build below. End existing audio sessions and unlock the phone. Leave the
    home launcher unchanged. Start with **Lautwerk** as digital assistant. In phone setup choose
    **Pin Claude voice shortcut** → **Sprachmodus starten** → **Pin for Lautwerk**. The pin
@@ -91,9 +102,16 @@ This result covers the phone only. Android may block a window launched from a ca
    as assistant. Restore the pre-test role, context settings and notification access afterwards.
 
 The opt-in is off initially. A parked press creates one process-local request after the audio
-release check. The private phone window waits for a rendered frame, focus and resume. It checks
-the unlocked state, active ChatGPT voice service, both disabled context settings and available
-listener again. Unreadable settings block the call. A request expires after six seconds and
+release check. After a rendered frame, the private phone window must stay focused, resumed,
+attached and visibly laid out. On Android 10 and newer the activity must also be top-resumed.
+Lautwerk samples visibility each frame and waits at least **600 ms**. If the enter animation
+completion callback is absent, it waits **1,200 ms** instead. These experimental intervals
+do not guarantee Android's internal visibility state. Losing visibility during the delay
+cancels the request. Before calling Android, Lautwerk rechecks the unlocked state, active
+ChatGPT voice service, both disabled context settings, listener and window. The diagnostic
+`control.assistWindow` records elapsed milliseconds since activity creation and whether the
+animation callback arrived. Compare it with `control.showAssist` and independently check
+microphone use. Unreadable settings block the call. A request expires after six seconds and
 cannot survive screen exit, activity recreation or process death. An accepted call does not
 prove that Voice started. No fallback or automatic retry occurs. The phone window has no
 conversation data and supplies an empty assist payload. The active assistant may use the
@@ -209,6 +227,8 @@ deferred. See the [roadmap](../ROADMAP.md) for the next checks.
 ## Sources
 
 - [Activity.showAssist](https://developer.android.com/reference/android/app/Activity#showAssist(android.os.Bundle))
+- [Activity.onEnterAnimationComplete](https://developer.android.com/reference/android/app/Activity#onEnterAnimationComplete())
+- [Activity.onTopResumedActivityChanged](https://developer.android.com/reference/android/app/Activity#onTopResumedActivityChanged(boolean))
 - [LauncherApps.pinShortcuts](https://developer.android.com/reference/android/content/pm/LauncherApps#pinShortcuts(java.lang.String,java.util.List,android.os.UserHandle))
 - [LauncherApps shortcut access and start](https://developer.android.com/reference/android/content/pm/LauncherApps#hasShortcutHostPermission())
 - [VoiceInteractionService](https://developer.android.com/reference/android/service/voice/VoiceInteractionService)

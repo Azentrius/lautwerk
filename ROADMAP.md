@@ -9,6 +9,7 @@ The [changelog](CHANGELOG.md) covers version history.
 | Scope | Observed result | Limits |
 | --- | --- | --- |
 | [0.3.2 phone and car packages](docs/evidence/0.3.2/README.md) | 100 JVM tests, 23 phone tests and 18 car tests passed. The Pixel played fixed text and the phone voice previews were audible. | The car tests ran on the phone. No DHU or vehicle session was part of this run. |
+| [0.3.3 system assistant on Pixel 6 Pro](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial) | With ChatGPT as assistant, the pinned Claude shortcut opened Voice directly and the PC played the reply. Android rejected the first ChatGPT request 35 ms after reporting the window displayed. | One Claude run. The ChatGPT attempt preceded the visibility delay. |
 | [0.3.3 conversations on Pixel 6 Pro](docs/evidence/native-controls-0.3.3/pixel-6-pro.md) | Claude started Voice directly. ChatGPT opened text chat on all four DHU attempts. DHU Hang up worked for Claude and for a manually started ChatGPT background conversation. Both replies came through the Pixel. | The ChatGPT shortcut also failed intermittently outside Lautwerk. The cause, input microphone, interruption during speech and vehicle routing remain open. |
 | [0.3.3 controls on Pixel 10 Pro](docs/evidence/native-controls-0.3.3/README.md) | On Android 17, three Start / Hang up cycles per app passed from the DHU. The microphone stopped each time. | No question was asked. The device and app versions differed from the Pixel 6 Pro trial. |
 | [Previous DHU audio tests](docs/CAR_VOICE.md) | Local microphone echo and a Claude Haiku 4.5 conversation worked through Lautwerk's API mode. | The older build used different package IDs. End-to-end API conversations on the current DHU build still need testing. |
@@ -22,13 +23,13 @@ route and observed results. Keep recordings, chat content and credentials out of
 Follow the [setup and rollback guide](docs/NATIVE_CONTROLS_EXPERIMENT.md)
 and restore the original settings after each test session.
 
-1. **Test ChatGPT via [system assistance](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial).**
-   A separate phone app saw one visibility rejection followed by three direct Voice overlays.
+1. **Retest ChatGPT via [system assistance](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial).**
+   Check the measured delay and whether the animation callback arrived for each attempt.
    Pin Claude while Lautwerk holds the role, enable the new option and switch the role to ChatGPT.
    Keep screen context and screenshots off. From the DHU, distinguish a missing phone window,
    an Android rejection and an accepted request. Count a direct start only if Voice opens without
    a phone tap and the app uses the microphone. Test first start and two manual restarts.
-2. **Preserve Claude.** With ChatGPT still selected, test the pinned Claude voice shortcut
+2. **Repeat the Claude trial.** With ChatGPT still selected, test the pinned Claude voice shortcut
    and Hang up. Record whether Android still grants shortcut access. After a Claude update
    reselect and pin again. If blocked, restore Lautwerk as assistant and verify the original
    Claude path. Compare ChatGPT's “Audio” shortcut on matched versions as a separate control.

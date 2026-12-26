@@ -7,14 +7,20 @@ import android.app.assist.AssistContent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.voice.VoiceInteractionService
+import android.util.Log
+import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.TextView
+import com.azentrius.lautwerk.car.LautwerkCarService
 import com.azentrius.lautwerk.car.R
 import com.azentrius.lautwerk.car.handoff.ExperimentScreenFactory
 import com.azentrius.lautwerk.car.handoff.OfficialAssistant
@@ -91,13 +97,48 @@ class AssistRequestGate(private val now: () -> Long = SystemClock::elapsedRealti
     companion object { const val TIMEOUT_MS = 6_000L }
 }
 
+/** A committed frame alone can precede Android's server-side visibility decision. */
+class AssistWindowGate(private val now: () -> Long = SystemClock::uptimeMillis) {
+    enum class Step { WAIT, CALL, CANCEL }
+
+    private var visibleSince: Long? = null
+    private var finished = false
+
+    fun check(pending: Boolean, visible: Boolean, entered: Boolean): Step {
+        if (finished) return Step.CANCEL
+        if (!pending || (!visible && visibleSince != null)) {
+            finished = true
+            return Step.CANCEL
+        }
+        if (!visible) return Step.WAIT
+        val time = now()
+        val start = visibleSince ?: time.also { visibleSince = it }
+        // A window without an enter animation may never deliver the completion callback.
+        val delay = if (entered) STABLE_MS else WITHOUT_CALLBACK_MS
+        if (time - start < delay) return Step.WAIT
+        finished = true
+        return Step.CALL
+    }
+
+    companion object {
+        const val STABLE_MS = 600L
+        const val WITHOUT_CALLBACK_MS = 1_200L
+    }
+}
+
 /** Private, content-free phone window. Only one explicit parked Start can authorize a call. */
 class NativeAssistActivity : Activity() {
     private var id: String? = null
     private var resumed = false
+    private var topResumed = Build.VERSION.SDK_INT < 29
     private var dispatched = false
-    private var frameReady = false
-    private var scheduled = false
+    private var entered = false
+    private val gate = AssistWindowGate()
+    private val visibleArea = Rect()
+    private val main = Handler(Looper.getMainLooper())
+    private val timeout = Runnable { if (!dispatched) abort() }
+    private val checkFrame = Runnable { checkWindow() }
+    private val createdAt = SystemClock.uptimeMillis()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,48 +162,80 @@ class NativeAssistActivity : Activity() {
         view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 view.viewTreeObserver.removeOnPreDrawListener(this)
-                val rendered = Runnable { frameReady = true; schedule() }
+                val rendered = Runnable { checkWindow() }
                 if (Build.VERSION.SDK_INT >= 29 && view.isHardwareAccelerated) {
                     view.viewTreeObserver.registerFrameCommitCallback(rendered)
                 } else view.postOnAnimation(rendered)
                 return true
             }
         })
-        view.postDelayed({ if (!dispatched) abort() }, AssistRequestGate.TIMEOUT_MS)
+        main.postDelayed(timeout, AssistRequestGate.TIMEOUT_MS)
     }
 
     override fun onResume() {
         super.onResume()
         resumed = true
-        if (dispatched) finish() else schedule()
+        if (dispatched) finish()
+    }
+
+    @androidx.annotation.RequiresApi(29)
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (topResumed && !isTopResumedActivity && !dispatched) abort()
+        topResumed = isTopResumedActivity
+    }
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        entered = true
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && dispatched) finish()
-        else if (hasFocus) schedule()
-        else if (!dispatched && id != null) abort()
+        else if (!hasFocus && !dispatched && id != null) abort()
     }
 
-    private fun schedule() {
+    private fun visibleNow(): Boolean {
+        val decor = window.decorView
+        return resumed && topResumed && !isFinishing && !isDestroyed && hasWindowFocus() &&
+            decor.isAttachedToWindow && decor.windowVisibility == View.VISIBLE && decor.isShown &&
+            decor.isLaidOut && decor.alpha > 0f && decor.getGlobalVisibleRect(visibleArea) &&
+            !visibleArea.isEmpty
+    }
+
+    private fun checkWindow() {
         val token = id ?: return
-        if (dispatched || scheduled || !frameReady || !resumed || !hasWindowFocus() || isFinishing) return
-        scheduled = true
-        window.decorView.postOnAnimation {
-            if (isFinishing || isDestroyed || !resumed || !hasWindowFocus()) {
-                abort()
-                return@postOnAnimation
+        if (dispatched || isFinishing || isDestroyed) return
+        when (gate.check(NativeControls.assistPending(token), visibleNow(), entered)) {
+            AssistWindowGate.Step.WAIT -> {
+                window.decorView.postOnAnimation(checkFrame)
+                return
             }
-            dispatched = true
-            val accepted = NativeControls.showAssistOnce(token, applicationContext) { showAssist(Bundle()) }
-            if (!accepted) finish()
-            // If no overlay takes focus, dismiss the empty window without retrying.
-            else window.decorView.postDelayed({ if (resumed && hasWindowFocus() && !isDestroyed) finish() }, 3000)
+            AssistWindowGate.Step.CANCEL -> return abort()
+            AssistWindowGate.Step.CALL -> dispatched = true
         }
+        main.removeCallbacks(timeout)
+        val accepted = NativeControls.showAssistOnce(token, applicationContext) {
+            // The final role, privacy and notification checks may themselves take time.
+            if (!visibleNow()) return@showAssistOnce false
+            Log.i(LautwerkCarService.TAG, "control.assistWindow callMs=${SystemClock.uptimeMillis() - createdAt} entered=$entered")
+            showAssist(Bundle())
+        }
+        if (!accepted) finish()
+        // If no overlay takes focus, dismiss the empty window without retrying.
+        else window.decorView.postDelayed({ if (resumed && hasWindowFocus() && !isDestroyed) finish() }, 3000)
     }
 
     private fun abort() {
-        id?.let { NativeControls.cancelAssist(it) }
+        val token = id
+        id = null
+        main.removeCallbacks(timeout)
+        window.decorView.removeCallbacks(checkFrame)
+        if (token != null) {
+            Log.i(LautwerkCarService.TAG, "control.assistWindow cancelMs=${SystemClock.uptimeMillis() - createdAt} entered=$entered")
+            NativeControls.cancelAssist(token)
+        }
         if (!isFinishing && !isDestroyed) finish()
     }
 
@@ -170,6 +243,13 @@ class NativeAssistActivity : Activity() {
         resumed = false
         if (!dispatched) abort()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacks(timeout)
+        window.decorView.removeCallbacks(checkFrame)
+        if (!dispatched) id?.let { NativeControls.cancelAssist(it) }
+        super.onDestroy()
     }
 
     override fun onProvideAssistData(data: Bundle) = data.clear()

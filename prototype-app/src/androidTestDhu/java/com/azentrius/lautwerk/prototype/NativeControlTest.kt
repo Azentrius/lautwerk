@@ -26,6 +26,48 @@ import org.junit.Test
 
 /** Synthetic controls only. Never requests roles/access or reads another app's notifications. */
 class NativeControlTest {
+    @Test fun assistNeedsAStableVisibleIntervalAfterTheFirstFrame() {
+        var clock = 0L
+        val window = AssistWindowGate { clock }
+        fun step(visible: Boolean, entered: Boolean) = window.check(true, visible, entered)
+        assertEquals(AssistWindowGate.Step.WAIT, step(false, true))
+        clock = 900L // Joining the foreground late must not count as visible time.
+        assertEquals(AssistWindowGate.Step.WAIT, step(true, true))
+        clock += 35L // Time from Displayed to the failed first Pixel request.
+        assertEquals(AssistWindowGate.Step.WAIT, step(true, true))
+        clock = 900L + AssistWindowGate.STABLE_MS - 1
+        assertEquals(AssistWindowGate.Step.WAIT, step(true, true))
+        clock++
+        assertEquals(AssistWindowGate.Step.CALL, step(true, true))
+        assertEquals(AssistWindowGate.Step.CANCEL, step(true, true))
+    }
+
+    @Test fun lateOrAbsentEnterCallbackStillRequiresStableVisibility() {
+        for (lateCallback in listOf(true, false)) {
+            var clock = 0L
+            val window = AssistWindowGate { clock }
+            assertEquals(AssistWindowGate.Step.WAIT, window.check(true, true, false))
+            clock = AssistWindowGate.STABLE_MS
+            assertEquals(AssistWindowGate.Step.WAIT, window.check(true, true, false))
+            clock = AssistWindowGate.WITHOUT_CALLBACK_MS - 1
+            assertEquals(AssistWindowGate.Step.WAIT, window.check(true, true, false))
+            if (!lateCallback) clock++
+            assertEquals(AssistWindowGate.Step.CALL, window.check(true, true, lateCallback))
+        }
+    }
+
+    @Test fun losingVisibilityOrRequestDuringDelayCannotResumeAnOldStart() {
+        for (loseVisibility in listOf(true, false)) {
+            var clock = 0L
+            val window = AssistWindowGate { clock }
+            assertEquals(AssistWindowGate.Step.WAIT, window.check(true, true, true))
+            clock = AssistWindowGate.STABLE_MS
+            assertEquals(AssistWindowGate.Step.CANCEL, window.check(loseVisibility, !loseVisibility, true))
+            clock += AssistWindowGate.WITHOUT_CALLBACK_MS
+            assertEquals(AssistWindowGate.Step.CANCEL, window.check(true, true, true))
+        }
+    }
+
     @Test fun assistNeedsOneLiveRequestFromTheRightOwner() {
         var clock = 0L
         val gate = AssistRequestGate { clock }
