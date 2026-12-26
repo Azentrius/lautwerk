@@ -137,13 +137,20 @@ or while its listener is still authorized; restore those grants first.
 | Network loss | No automatic retry or success claim; native recovery and native End require manual testing |
 | Cleanup | Previous assistant/context/recognizer and listener state restored |
 
-Call/headset, moving-car, live questions, network recovery and MCP approval tests remain deferred.
-The [prototype test report](evidence/native-controls-0.3.3/README.md) separates fixture evidence from
-native device/DHU acceptance. On the tested unlocked Pixel, both apps passed real DHU Start, Hang up
-and restart, including a final-build repeat. The verdict is **GO for further supervised parked tests,
-not GO for the intended hands-free product**. Locked starts are deliberately blocked. The broad
-notification grant, replacement assistant role, app-version/label dependency and absent MCP status
-remain product constraints. Google and the original access/settings were restored after the trial.
+The [Pixel 10 Pro control trial](evidence/native-controls-0.3.3/README.md) passed three DHU
+Start / Hang up cycles per app without a spoken question. The tester restored the original
+assistant and access settings after that trial.
+
+In the [Pixel 6 Pro conversation test](evidence/native-controls-0.3.3/pixel-6-pro.md), Claude
+started directly. ChatGPT opened text chat on all four DHU attempts. DHU Hang up worked for
+Claude and for a manually started ChatGPT background conversation. Both replies came through
+the Pixel. Direct ChatGPT start remains unreliable on this setup.
+
+Keep the prototype limited to supervised stationary tests. Verify the input microphone,
+interruption during a reply, recovery and parked vehicle routing separately. Locked starts
+remain blocked. The temporary assistant role, broad notification access, dependence on published
+labels and lack of MCP status remain constraints. Calls, headsets and MCP approval tests remain
+deferred. See the [roadmap](../ROADMAP.md) for the next checks.
 
 ## Sources
 

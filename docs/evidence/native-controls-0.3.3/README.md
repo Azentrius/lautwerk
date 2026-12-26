@@ -87,13 +87,17 @@ not presented as a confirmed native conversation state.
   restored/revoked after this trial. Installing the APK alone is insufficient to activate the controls.
 - Shortcut labels are a narrow observed compatibility list; app updates require reselection. Unknown
   labels/actions fail closed. No universal language, app version or account guarantee is established.
-- Real questions/answers and acoustic routing, End during a spoken answer, network loss/reconnect,
-  listener/process recovery, locked End, and a stationary vehicle trial are still open. Stale and
-  duplicate controls have synthetic coverage, not every possible native race.
+- This trial did not cover spoken questions, audio routing, End during a spoken answer,
+  network loss and reconnection, listener or process recovery, locked End or a parked vehicle.
+  Stale and duplicate controls have synthetic coverage. Some native races remain untested.
 - MCP prompts remain in the original app. Lautwerk neither detects nor approves them. Notification
   disappearance and microphone inactivity do not prove remote session closure.
 - Call/headset and driving tests remain deferred. Do not merge or treat this as distribution approval.
 
-Next: review this result, then explicitly schedule a short parked question/answer test per app, including
-End during an answer. Evaluate the role/privacy/lockscreen constraints before considering production
-changes. The installed opt-in build remains available, but its special access is now revoked.
+## Follow-up on 25–26 December 2026
+
+The [Pixel 6 Pro conversation test](pixel-6-pro.md) covered spoken replies. Claude started
+directly. ChatGPT opened text chat on all four DHU attempts and required manual Voice entry.
+Both replies were audible through the phone. The [roadmap](../../../ROADMAP.md) tracks the
+remaining checks, including interruption during speech. The restoration results above apply
+to the Pixel 10 Pro trial.
