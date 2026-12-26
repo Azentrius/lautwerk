@@ -6,6 +6,10 @@
         <activity android:name="com.azentrius.lautwerk.car.controls.NativeControlSetupActivity"
             android:enabled="${nativeControlsExperiment}" android:exported="true"
             android:label="@string/native_control_title" />
+        <activity android:name="com.azentrius.lautwerk.car.controls.NativeAssistActivity"
+            android:enabled="${nativeControlsExperiment}" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <service android:name="com.azentrius.lautwerk.car.controls.ControlVoiceInteractionService"
             android:enabled="${nativeControlsExperiment}" android:exported="true"
             android:label="@string/native_control_title" android:permission="android.permission.BIND_VOICE_INTERACTION">

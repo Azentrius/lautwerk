@@ -22,19 +22,25 @@ route and observed results. Keep recordings, chat content and credentials out of
 Follow the [setup and rollback guide](docs/NATIVE_CONTROLS_EXPERIMENT.md)
 and restore the original settings after each test session.
 
-1. **Reproduce the ChatGPT start failure.** Compare the phone's “Audio” shortcut and the DHU
-   on the same device and app version. Record whether the task, process and foreground service
-   already exist. After app updates, reselect the shortcut. Count a direct start only when
-   Voice opens without a phone tap and the app uses the microphone. Keep retries manual.
-2. **Verify audio and interruption.** Identify the active input microphone independently of
+1. **Test ChatGPT via [system assistance](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial).**
+   A separate phone app saw one visibility rejection followed by three direct Voice overlays.
+   Pin Claude while Lautwerk holds the role, enable the new option and switch the role to ChatGPT.
+   Keep screen context and screenshots off. From the DHU, distinguish a missing phone window,
+   an Android rejection and an accepted request. Count a direct start only if Voice opens without
+   a phone tap and the app uses the microphone. Test first start and two manual restarts.
+2. **Preserve Claude.** With ChatGPT still selected, test the pinned Claude voice shortcut
+   and Hang up. Record whether Android still grants shortcut access. After a Claude update
+   reselect and pin again. If blocked, restore Lautwerk as assistant and verify the original
+   Claude path. Compare ChatGPT's “Audio” shortcut on matched versions as a separate control.
+3. **Verify audio and interruption.** Identify the active input microphone independently of
    the speaker. For each app, press Hang up during a spoken reply. Check audible playback and
    microphone release separately, then try another explicit Start without touching the phone.
    Record any manual Voice start separately from a successful DHU start.
-3. **Check recovery.** Interrupt connectivity and restart the listener or app process.
+4. **Check recovery.** Interrupt connectivity and restart the listener or app process.
    Check that old actions disappear, reconnecting never sends a duplicate request, and the
    user can explicitly start again. Verify that a locked phone blocks Start. Test Hang up
    after locking separately.
-4. **Repeat in a parked ID.7.** After the DHU checks pass, verify launcher visibility,
+5. **Repeat in a parked ID.7.** After the DHU checks pass, verify launcher visibility,
    wireless reconnect, audio input and output, interruption and restart. Record the results
    separately for each app and for Lautwerk's own API mode.
 

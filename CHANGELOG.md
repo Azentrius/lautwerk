@@ -17,6 +17,8 @@ Add opt-in Android Auto assistant experiments.
   user approval. Neither a request nor a notification proves a native conversation state.
 - Reject stale, ambiguous, cross-profile, reply and authentication-required controls. Consume Hang up
   actions once, keep them only in memory, and never inspect notification bodies or MCP prompts.
+- Add a separate phone opt-in for one ChatGPT `showAssist()` request per parked Start. Allow
+  an explicitly selected Claude voice shortcut to be pinned for a test after switching assistants.
 
 ## 0.3.2 – 2026-10-19
 

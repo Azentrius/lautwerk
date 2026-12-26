@@ -64,6 +64,7 @@ class NativeControlScreen(
             override fun onStop(owner: LifecycleOwner) {
                 visible = false
                 handoff.cancel()
+                controls.cancelPendingAssist()
                 subscription?.close(); subscription = null
                 voice.close()
             }
@@ -73,6 +74,9 @@ class NativeControlScreen(
     @Suppress("DEPRECATION")
     override fun onGetTemplate(): Template {
         val ready = controls.readiness(target)
+        val viaAssist = controls.usesAssist(target)
+        val viaPin = controls.usesPin(target)
+        fun sameRoute() = viaAssist == controls.usesAssist(target) && viaPin == controls.usesPin(target)
         val ticket = controls.ticket(target)
         if (handoff.phase == HandoffPhase.REQUESTED && ready == NativeResult.READY) handoff.cancel()
         val releasing = handoff.phase == HandoffPhase.RELEASING
@@ -83,7 +87,9 @@ class NativeControlScreen(
             result == NativeResult.RELEASE_FAILED -> R.string.handoff_release_failed
             result in listOf(NativeResult.BLOCKED, NativeResult.UNAVAILABLE) -> result.message()
             ready != NativeResult.READY && ready != NativeResult.BUSY -> ready.message()
-            result == NativeResult.START_REQUESTED -> R.string.native_start_requested
+            result == NativeResult.START_REQUESTED -> controls.assistStatus()?.message() ?: R.string.native_start_requested
+            viaAssist && ready == NativeResult.READY -> R.string.native_assist_ready
+            viaPin && ready == NativeResult.READY -> R.string.native_pin_ready
             else -> ready.message()
         }
         val canStart = !releasing && ready == NativeResult.READY
@@ -92,10 +98,11 @@ class NativeControlScreen(
             .addAction(Action.Builder().setTitle(carContext.getString(R.string.native_start, target.displayName()))
                 .setBackgroundColor(CarColor.PRIMARY).setEnabled(canStart)
                 .setOnClickListener(ParkedOnlyOnClickListener.create {
-                    if (visible && canStart && controls.readiness(target) == NativeResult.READY) {
+                    if (visible && canStart && sameRoute() &&
+                        controls.readiness(target) == NativeResult.READY) {
                         result = NativeResult.READY
                         handoff.request {
-                            result = controls.start(target)
+                            result = if (sameRoute()) controls.start(target) else NativeResult.BLOCKED
                             if (result == NativeResult.START_REQUESTED) HandoffPhase.REQUESTED else HandoffPhase.BLOCKED
                         }
                     }
@@ -115,6 +122,12 @@ class NativeControlScreen(
 fun NativeResult.message(): Int = when (this) {
     NativeResult.READY -> R.string.native_ready
     NativeResult.NEEDS_ROLE -> R.string.native_needs_role
+    NativeResult.NEEDS_CHATGPT -> R.string.native_needs_chatgpt
+    NativeResult.NEEDS_PRIVACY -> R.string.native_needs_privacy
+    NativeResult.NEEDS_PIN -> R.string.native_needs_pin
+    NativeResult.ASSIST_WAITING -> R.string.native_assist_waiting
+    NativeResult.ASSIST_ACCEPTED -> R.string.native_assist_accepted
+    NativeResult.ASSIST_FAILED -> R.string.native_assist_failed
     NativeResult.NEEDS_LISTENER -> R.string.native_needs_listener
     NativeResult.NEEDS_SHORTCUT -> R.string.native_needs_shortcut
     NativeResult.LOCKED -> R.string.handoff_locked

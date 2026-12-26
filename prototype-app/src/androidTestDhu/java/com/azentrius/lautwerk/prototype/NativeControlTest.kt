@@ -26,6 +26,60 @@ import org.junit.Test
 
 /** Synthetic controls only. Never requests roles/access or reads another app's notifications. */
 class NativeControlTest {
+    @Test fun assistNeedsOneLiveRequestFromTheRightOwner() {
+        var clock = 0L
+        val gate = AssistRequestGate { clock }
+        val owner = Any()
+        val results = mutableListOf<NativeResult>()
+        var calls = 0
+        fun issue() = gate.issue(owner) { results.add(it) }
+        val first = issue()
+        gate.cancelOwner(Any())
+        assertTrue(gate.pending(first))
+        assertFalse(gate.consume("unknown", { true }) { calls++; true })
+        assertTrue(gate.consume(first, { true }) { calls++; true })
+        assertFalse(gate.consume(first, { true }) { calls++; true })
+        val second = issue()
+        gate.cancel(first)
+        assertTrue(gate.pending(second))
+        gate.cancelOwner(owner)
+        assertFalse(gate.consume(second, { true }) { calls++; true })
+        val third = issue()
+        clock += AssistRequestGate.TIMEOUT_MS
+        assertFalse(gate.pending(third))
+        assertFalse(gate.consume(third, { true }) { calls++; true })
+        assertFalse(gate.consume(issue(), { clock += AssistRequestGate.TIMEOUT_MS; true }) { calls++; true })
+        assertFalse(gate.consume(issue(), { false }) { calls++; true })
+        assertEquals(1, calls)
+        assertEquals(listOf(NativeResult.ASSIST_ACCEPTED) + List(4) { NativeResult.ASSIST_FAILED }, results)
+    }
+
+    @Test fun assistRejectionOrExceptionNeverRetries() {
+        val gate = AssistRequestGate { 0L }
+        var calls = 0
+        for (throws in listOf(false, true)) {
+            val results = mutableListOf<NativeResult>()
+            val id = gate.issue(this) { results.add(it) }
+            assertFalse(gate.consume(id, { true }) {
+                calls++
+                if (throws) throw SecurityException()
+                false
+            })
+            assertFalse(gate.consume(id, { true }) { calls++; true })
+            assertEquals(listOf(NativeResult.ASSIST_FAILED), results)
+        }
+        assertEquals(2, calls)
+    }
+
+    @Test fun onlyAnUnchangedExplicitClaudePinCanBeReused() {
+        assertTrue(NativeShortcuts.pinMatches("voice", "voice", 10, 10))
+        assertFalse(NativeShortcuts.pinMatches(null, null, 10, 10))
+        assertFalse(NativeShortcuts.pinMatches("", "", 10, 10))
+        assertFalse(NativeShortcuts.pinMatches("voice", "other", 10, 10))
+        assertFalse(NativeShortcuts.pinMatches("voice", "voice", 10, 11))
+        assertFalse(NativeShortcuts.pinMatches("voice", "voice", -1, -1))
+    }
+
     @Test fun onlyObservedVoiceShortcutLabelsAreOffered() {
         assertTrue(NativeShortcuts.allowedLabel(OfficialAssistant.CHATGPT, "Audio"))
         assertTrue(NativeShortcuts.allowedLabel(OfficialAssistant.CLAUDE, "Sprachmodus starten"))
@@ -38,6 +92,10 @@ class NativeControlTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val enabled = ExperimentScreenFactory.nativeControlsEnabled(context)
         InstrumentationRegistry.getArguments().getString("nativeControlsExpected")?.let { assertEquals(it.toBooleanStrict(), enabled) }
+        val window = context.packageManager.getActivityInfo(
+            ComponentName(context, NativeAssistActivity::class.java), PackageManager.MATCH_DISABLED_COMPONENTS)
+        assertEquals(enabled, window.enabled)
+        assertFalse(window.exported)
         for (type in listOf(ControlVoiceInteractionService::class.java, ControlVoiceSessionService::class.java,
                 ControlRecognitionService::class.java, NativeControlListener::class.java)) {
             val info = context.packageManager.getServiceInfo(ComponentName(context, type), PackageManager.MATCH_DISABLED_COMPONENTS)
@@ -55,6 +113,12 @@ class NativeControlTest {
         override fun releaseForHandoff(complete: (Boolean) -> Unit): Cancel { completion = complete; return Cancel {} }
     }
     private class Controls : NativeControlPort {
+        var assist = false
+        var pin = false
+        var cancels = 0
+        override fun usesAssist(target: OfficialAssistant) = assist
+        override fun usesPin(target: OfficialAssistant) = pin
+        override fun cancelPendingAssist() { cancels++ }
         var ready = NativeResult.READY
         var launches = 0
         var sends = 0
@@ -113,6 +177,32 @@ class NativeControlTest {
                     click(template.actions[0]); audio.completion!!(true)
                     assertEquals(2, controls.launches)
                 } finally { lifecycle.moveToState(Lifecycle.State.DESTROYED) }
+            }
+        }
+    }
+
+    @Test fun changingRoutesBeforeClickOrDuringReleaseNeverStartsAnotherPath() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (target in OfficialAssistant.entries) {
+                val audio = Audio()
+                val controls = Controls()
+                val screen = NativeControlScreen(context("de"), target, audio, controls)
+                val lifecycle = ScreenController(screen).moveToState(Lifecycle.State.RESUMED)
+                try {
+                    val oldStart = (screen.onGetTemplate() as MessageTemplate).actions.first()
+                    controls.assist = target == OfficialAssistant.CHATGPT
+                    controls.pin = target == OfficialAssistant.CLAUDE
+                    click(oldStart)
+                    assertNull(audio.completion)
+                    val template = screen.onGetTemplate() as MessageTemplate
+                    assertTrue(template.message.toString().contains(if (controls.pin) "angeheftet" else "Systemassistenz"))
+                    click(template.actions.first())
+                    controls.assist = false
+                    controls.pin = false
+                    audio.completion!!(true)
+                    assertEquals(0, controls.launches)
+                } finally { lifecycle.moveToState(Lifecycle.State.DESTROYED) }
+                assertEquals(1, controls.cancels)
             }
         }
     }

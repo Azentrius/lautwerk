@@ -100,10 +100,15 @@ and the [design snapshot](design/azentrius/README.md) for UI references.
 
 The [launcher](docs/HANDOFF_EXPERIMENT.md) and [Android Assist](docs/ASSIST_EXPERIMENT.md)
 trials explore opening an official app. The separate [native voice prototype](docs/NATIVE_CONTROLS_EXPERIMENT.md)
-uses a selected voice shortcut and an active Hang up action. It requires an unlocked phone
-to start, a temporary assistant role and broad notification access. Read the setup and rollback
-instructions before testing and restore the original settings afterwards. Both experiment flags
-are off by default. The official apps handle MCP approvals.
+uses a selected voice shortcut and an active Hang up action. A further phone opt-in tests
+ChatGPT via `Activity.showAssist()`. With Lautwerk still selected as the Android assistant,
+pin Claude's voice shortcut **before** switching the role to ChatGPT. A standalone phone test
+opened the ChatGPT voice overlay three times after one rejected request. Direct DHU start
+and continued Claude access after the switch need separate checks.
+
+Start requires an unlocked phone. Read the [setup and rollback instructions](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial)
+before changing the assistant role or granting broad notification access. Restore the original
+settings afterwards. Both build flags are off by default. The official apps handle MCP approvals.
 
 ## Phone speech voices
 

@@ -15,9 +15,7 @@
     <string name="native_action_available">Auflegen verfügbar. Zustand unbekannt.</string>
     <string name="native_action_unavailable">Auflegen nicht verfügbar. Telefon im Stand prüfen.</string>
     <string name="native_blocked">Anfrage blockiert. Telefon im Stand prüfen.</string>
-    <string name="native_setup_disclosure">Debug-Versuch, nur im Stand. Start verwendet eine veröffentlichte App-Verknüpfung. Auflegen verwendet die aktuelle Benachrichtigungsaktion der Original-App. Beides bestätigt keinen Gesprächszustand. Berechtigungsfragen einschließlich MCP bleiben in der Original-App und werden weder erkannt noch bestätigt. Kein automatischer Start, Wiederholungsversuch oder Bestätigung.</string>
     <string name="native_role_settings">Assistenzrolle prüfen</string>
-    <string name="native_role_disclosure">Die Auswahl von Lautwerk ersetzt vorübergehend Ihren digitalen Assistenten. Seine Assistenzgeste führt nichts aus; Spracherkennung und Aktivierungswort bietet er nicht. Der Versuch benötigt die aktive Sprachassistenzrolle für Verknüpfungen. Stellen Sie danach den vorherigen Assistenten und seine Kontexteinstellungen wieder her. Android-Einstellungen öffnen?</string>
     <string name="native_listener_settings">Benachrichtigungszugriff prüfen</string>
     <string name="native_listener_disclosure">Android erlaubt umfassenden Benachrichtigungszugriff, nicht nur auf zwei Apps. Dieser Versuch filtert ChatGPT und Claude, liest nur Steuerungsdaten und keine Nachrichtentexte, Titel, Extras oder MCP-Fragen. Aktuelle Aktionen bleiben nur im Arbeitsspeicher; Auflegen wird nur auf Ihren ausdrücklichen Tastendruck gesendet. Entziehen Sie den Zugriff nach dem Test. Android-Einstellungen öffnen?</string>
     <string name="native_choose_shortcut">%1$s Sprach-Verknüpfung wählen</string>
@@ -25,4 +23,26 @@
     <string name="native_shortcut_saved">Verknüpfung gespeichert. Sie wurde nicht gestartet.</string>
     <string name="native_check_setup">Einrichtung prüfen</string>
     <string name="native_continue">Weiter zu den Einstellungen</string>
+    <string name="native_assist_ready">ChatGPT über Systemassistenz bereit.</string>
+    <string name="native_needs_chatgpt">Am Telefon ChatGPT als Assistent wählen.</string>
+    <string name="native_needs_privacy">Bildschirmkontext und Screenshots ausschalten.</string>
+    <string name="native_needs_pin">Claude am Telefon mit Lautwerk als Assistent anheften.</string>
+    <string name="native_assist_waiting">Warte auf das Telefonfenster.</string>
+    <string name="native_assist_accepted">Assistenz angefordert. Voice unbestätigt.</string>
+    <string name="native_assist_failed">Assistenz fehlgeschlagen. Telefon im Stand prüfen.</string>
+    <string name="native_assist_window">ChatGPT-Assistenz wird geöffnet …</string>
+    <string name="native_assist_enable">ChatGPT über Systemassistenz starten</string>
+    <string name="native_assist_disable">ChatGPT wieder über Verknüpfung starten</string>
+    <string name="native_assist_details">Im Stand zuerst mit Lautwerk als Assistent die Claude-Sprachverknüpfung anheften. Danach ChatGPT als Assistent wählen, Bildschirmkontext und Screenshots deaktivieren und die Einrichtung prüfen. Beim Start im Auto öffnet Lautwerk ein inhaltsfreies Telefonfenster für den Aufruf. ChatGPT kann sofort zuhören und Ton übertragen. Keine automatische Wiederholung. Versuch aktivieren?</string>
+    <string name="native_enable">Versuch aktivieren</string>
+    <string name="native_pin_claude">Claude-Sprachverknüpfung anheften</string>
+    <string name="native_unpin_claude">Claude-Anheftung entfernen</string>
+    <string name="native_pin_details">Darf Lautwerk diese Sprachverknüpfung auch nach einem Assistenzwechsel starten? Die Anheftung gilt für Lautwerk. Zum Entfernen Lautwerk erneut als Assistent wählen und die Anheftung hier entfernen. Nach einem Claude-Update erneut auswählen und anheften.</string>
+    <string name="native_pin_action">Für Lautwerk anheften</string>
+    <string name="native_pin_saved">Für Lautwerk angeheftet. Start nach Assistenzwechsel testen.</string>
+    <string name="native_pin_removed">Claude-Anheftung entfernt.</string>
+    <string name="native_pin_ready">Claude angeheftet. Start unbestätigt.</string>
+    <string name="native_assist_guide">1. Mit Lautwerk als Assistent Claude für später anheften.\n2. ChatGPT über Systemassistenz aktivieren.\n3. ChatGPT als Assistent wählen. Bildschirmkontext und Screenshots ausschalten.\n4. Einrichtung prüfen. Nur im stehenden Simulator starten.</string>
+    <string name="native_role_disclosure">Android lässt einen Assistenten zu. Für Verknüpfungen Lautwerk wählen, für den Assistenztest ChatGPT. Der Wechsel betrifft auch die Systemgeste. Für diesen Versuch Bildschirmkontext und Screenshots ausschalten. Danach ursprünglichen Assistenten und Einstellungen wiederherstellen. Android-Einstellungen öffnen?</string>
+    <string name="native_setup_disclosure">Debug-Versuch im Stand. Start kann das Mikrofon in der gewählten App aktivieren. Auflegen verwendet deren aktuelle Benachrichtigungsaktion. Beides bestätigt keinen Gesprächszustand. Freigaben bleiben in der Original-App.</string>
 </resources>

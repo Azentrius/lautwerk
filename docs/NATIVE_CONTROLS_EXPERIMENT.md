@@ -24,6 +24,10 @@ flowchart LR
     B --> C[Validate selected published voice shortcut]
     C --> D[LauncherApps.startShortcut]
     D --> E[Original app owns Voice]
+    B --> K[Opt-in ChatGPT window on unlocked phone]
+    K --> L[Check active assistant and privacy settings]
+    L --> M[One showAssist request]
+    M --> E
     F[Explicit parked Hang up] --> G[Revalidate current action lease]
     G --> H[Original PendingIntent.send without extras]
     H --> E
@@ -56,6 +60,53 @@ Neither gate was exercised by the earlier action-label inspection. Permission to
 does not authorize persistent listener access or sending an action. The new prototype requires its
 own explicit test approval, including invocation of the app-published Hang up action.
 
+## ChatGPT system assistant trial
+
+The [Pixel 6 Pro shortcut trial](evidence/native-controls-0.3.3/pixel-6-pro.md) opened chat
+on all four DHU attempts. On the same Android 17 phone, a separate foreground test app
+called `Activity.showAssist(Bundle())` with ChatGPT 1.2026.349 as the active voice service.
+Android rejected the first request because the activity was not yet visible. After reopening
+the app, the tester saw the interactive Voice overlay on three consecutive requests.
+The tester then restored Lautwerk as assistant and the separate test app was removed.
+This result covers the phone only. Android may block a window launched from a car service.
+
+1. Use the debug build below. End existing audio sessions and unlock the phone. Leave the
+   home launcher unchanged. Start with **Lautwerk** as digital assistant. In phone setup choose
+   **Pin Claude voice shortcut** → **Sprachmodus starten** → **Pin for Lautwerk**. The pin
+   also selects this shortcut for the original Claude path. If no voice entry is available,
+   record that separately. The ChatGPT test can proceed without a pin.
+2. Choose **Use Android assistant for ChatGPT** and confirm the warning. Open the assistant
+   settings and select **ChatGPT**. Disable screen context and screenshots. Return to setup
+   and check both entries. The separate notification grant remains necessary for Hang up.
+   The setup buttons never start a voice conversation. Leave the phone unlocked.
+3. In the stationary DHU, open Lautwerk's assistant picker and press **ChatGPT** → **Start**
+   once. Do not touch the phone. Check for the temporary window, Voice overlay and microphone
+   activity separately. If Hang up is available, press it and verify that the microphone stops.
+   Otherwise end Voice on the phone. Repeat twice, only after the previous session has ended.
+4. Keep ChatGPT selected. Try **Claude** → **Start** and Hang up. Check whether Voice opens
+   directly. A saved pin only indicates local eligibility. Android can still refuse the request.
+   Record the app version and whether the setup check reported shortcut-host access.
+5. To revert, select **Lautwerk** as assistant again. Remove the Claude pin in setup and switch
+   ChatGPT back to its shortcut. The original Claude shortcut path can be tested with Lautwerk
+   as assistant. Restore the pre-test role, context settings and notification access afterwards.
+
+The opt-in is off initially. A parked press creates one process-local request after the audio
+release check. The private phone window waits for a rendered frame, focus and resume. It checks
+the unlocked state, active ChatGPT voice service, both disabled context settings and available
+listener again. Unreadable settings block the call. A request expires after six seconds and
+cannot survive screen exit, activity recreation or process death. An accepted call does not
+prove that Voice started. No fallback or automatic retry occurs. The phone window has no
+conversation data and supplies an empty assist payload. The active assistant may use the
+microphone immediately. Use only in a stationary supervised test.
+
+Android documents continued use of pinned shortcuts by a launcher after losing host access.
+This trial checks whether the same behavior is available to a **former assistant**. While
+Lautwerk has access it preserves this host's other Claude pins, calls `pinShortcuts` and
+checks the result. With ChatGPT active it uses only the confirmed ID for the same profile
+via `startShortcut`. Android enforces ownership. No launch intent is cached. An update or
+changed selection invalidates the saved match. With Claude 1.261225.19, select and pin again
+even if the earlier trial worked on 1.261224.19.
+
 ## Start and end contracts
 
 The phone setup queries manifest and dynamic shortcuts in the current user profile. The initial
@@ -65,9 +116,10 @@ already observed in the public Pixel launcher: **Audio** for ChatGPT and **Sprac
 Claude. It excludes entries marked as conversations or carrying a locus ID before examining labels.
 Other entries are not displayed, saved or logged. This is a narrow compatibility rule, not a universal
 guarantee that a publisher has classified every shortcut correctly; unknown labels fail closed. The
-picker currently targets those observed labels on this German Pixel. Only the selected public ID
-and package version are stored in private
-experiment preferences. No shortcut intent or extras are read. An app update requires reselection.
+picker currently targets those observed labels on this German Pixel. Private experiment preferences
+hold the selected public ID and package version, plus the opt-in flag and, if confirmed, the
+Claude pin ID and package update time. No shortcut intent or extras are read. An app update
+requires shortcut reselection.
 No matching entry, lost role, locked phone or launch exception produces a fixed diagnostic message;
 there is no private-intent or launcher fallback.
 
@@ -125,7 +177,9 @@ or while its listener is still authorized; restore those grants first.
 | Check | Required result |
 | --- | --- |
 | Default and release isolation | Default debug components disabled; release contains no native control services/classes |
-| Missing/revoked role or listener | Fixed error, no shortcut start or End dispatch |
+| Wrong role for selected route or missing listener | Start blocked. End requires a live listener and current action |
+| ChatGPT system assistant | Explicit opt-in, active ChatGPT service, both privacy checks and one visible phone window required |
+| Claude pin after switching | Test separately. No guessed ID, retry or automatic role change on rejection |
 | Audio release failure or late callback | No native start after timeout, failure or screen exit |
 | Duplicate Start/End and stale End | No duplicate dispatch, no cross-app action |
 | Real DHU Start, both apps | Native voice visibly starts on the phone without a phone tap |
@@ -154,6 +208,8 @@ deferred. See the [roadmap](../ROADMAP.md) for the next checks.
 
 ## Sources
 
+- [Activity.showAssist](https://developer.android.com/reference/android/app/Activity#showAssist(android.os.Bundle))
+- [LauncherApps.pinShortcuts](https://developer.android.com/reference/android/content/pm/LauncherApps#pinShortcuts(java.lang.String,java.util.List,android.os.UserHandle))
 - [LauncherApps shortcut access and start](https://developer.android.com/reference/android/content/pm/LauncherApps#hasShortcutHostPermission())
 - [VoiceInteractionService](https://developer.android.com/reference/android/service/voice/VoiceInteractionService)
 - [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
