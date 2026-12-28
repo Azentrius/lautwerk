@@ -53,7 +53,7 @@ dependencies {
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    "androidTestDhuImplementation"("androidx.car.app:app-testing:1.9.0-alpha03") {
+    "androidTestDhuImplementation"("androidx.car.app:app-testing:1.9.0-alpha04") {
         // Device tests must not load Robolectric service providers.
         exclude(group = "org.robolectric")
     }
