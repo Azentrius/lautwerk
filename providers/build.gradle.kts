@@ -9,8 +9,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     // Android supplies org.json at runtime. The JVM jar is only for compilation and offline tests.
-    compileOnly("org.json:json:20260814")
-    testImplementation("org.json:json:20260814")
+    compileOnly("org.json:json:20261213")
+    testImplementation("org.json:json:20261213")
     testImplementation("junit:junit:4.13.2")
 }
 

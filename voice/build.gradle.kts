@@ -8,7 +8,7 @@ dependencies {
     api(project(":core"))
     testImplementation("junit:junit:4.13.2")
     testImplementation(project(":providers"))
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
 }
 
 // Existing fixture assertions use German; localization tests explicitly cover English.
