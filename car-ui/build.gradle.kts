@@ -22,5 +22,5 @@ dependencies {
     implementation(project(":providers"))
     implementation(project(":storage"))
     api("androidx.car.app:app:1.9.0-alpha04")
-    implementation("androidx.car.app:app-projected:1.9.0-alpha03")
+    implementation("androidx.car.app:app-projected:1.9.0-alpha04")
 }
