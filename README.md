@@ -14,13 +14,17 @@ and is unavailable on Google Play.
 | Version | What you can try | Evidence |
 | --- | --- | --- |
 | **0.3.2 on `main`** | Phone conversations and the Android Auto API prototype. Both use the phone's speech service. The optional Pocket / Alba integration has been removed. | [0.3.2 test report](docs/evidence/0.3.2/README.md) |
-| **0.3.3 in [draft PR #52](https://github.com/Azentrius/lautwerk/pull/52)** | Optional debug controls for starting and ending Voice in the official ChatGPT and Claude apps. Disabled by default. | [Native controls test report](https://github.com/Azentrius/lautwerk/blob/0ab2a295aa5e87f24d844639768e8e14db3e83a7/docs/evidence/native-controls-0.3.3/README.md) |
+| **0.3.3 in [draft PR #52](https://github.com/Azentrius/lautwerk/pull/52)** | Optional debug controls for starting and ending Voice in the official ChatGPT and Claude apps. Disabled by default. | [Pixel 6 Pro conversations](docs/evidence/native-controls-0.3.3/pixel-6-pro.md) · [Pixel 10 Pro controls](docs/evidence/native-controls-0.3.3/README.md) |
 
-On an unlocked Pixel 10 Pro running Android 17, the DHU started native Voice and stopped
-microphone recording three times per app. No one asked a question during those six cycles.
-Audio routing, interrupting a spoken reply and reconnecting still need testing. The experiment
-requires a temporary assistant role and broad notification access. Both were restored to their
-prior state after the trial. MCP approvals remain in the official apps.
+On the **Pixel 6 Pro** running Android 17, the results differed by app.
+
+- **Claude** entered Voice directly from the DHU. Hang up worked from the car display.
+- **ChatGPT** opened text chat on all four DHU starts. Starting Voice manually on the phone
+  and returning to the home screen let the tester end the background conversation from the DHU.
+
+The tester heard both replies through the phone speaker. The input microphone and vehicle audio
+route remain unverified. In an earlier Pixel 10 Pro test, both apps completed three Start / Hang up
+cycles each without a spoken question. These results depend on the tested setup.
 
 See the [roadmap](ROADMAP.md) for the next tests, the [changelog](CHANGELOG.md) for past
 changes and [gradle.properties](gradle.properties) for the version in your checkout.
@@ -91,6 +95,21 @@ The [personal assistant design study](docs/PERSONAL_ASSISTANT_SPIKE.md) explains
 of handing off to another app. The [phone voice guide](docs/VOICE.md) covers Lautwerk's own
 conversation flow. See [app identity](docs/APP_IDENTITY.md), [design notes](docs/DESIGN_SYSTEM.md)
 and the [design snapshot](design/azentrius/README.md) for UI references.
+
+## Experiments on this branch
+
+The [launcher](docs/HANDOFF_EXPERIMENT.md) and [Android Assist](docs/ASSIST_EXPERIMENT.md)
+trials explore opening an official app. The separate [native voice prototype](docs/NATIVE_CONTROLS_EXPERIMENT.md)
+uses a selected voice shortcut and an active Hang up action. A further phone opt-in tests
+ChatGPT via `Activity.showAssist()`. With Lautwerk still selected as the Android assistant,
+pin Claude's voice shortcut **before** switching the role to ChatGPT. On the Pixel 6 Pro this
+preserved direct Claude Voice in one DHU trial, with the reply audible on the PC. Android
+rejected the first ChatGPT request because it considered the phone window invisible.
+Lautwerk now waits for stable visibility before making a single request.
+
+Start requires an unlocked phone. Read the [setup and rollback instructions](docs/NATIVE_CONTROLS_EXPERIMENT.md#chatgpt-system-assistant-trial)
+before changing the assistant role or granting broad notification access. Restore the original
+settings afterwards. Both build flags are off by default. The official apps handle MCP approvals.
 
 ## Phone speech voices
 
